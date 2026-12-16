@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clone-guard: Pre-Clone Malware Scanner for AI Coding Agents (Claude Code, Codex, Antigravity)</title>
+<meta name="description" content="clone-guard is a free, open-source security check that scans a GitHub repo for malware, install-time traps and prompt injection before Claude Code, Codex, Antigravity or Gemini CLI clones it, and blocks the clone when it finds strong signs.">
+<meta name="keywords" content="pre-clone malware scanner, AI coding agent security, Claude Code plugin, Claude Code hook, Codex skill, Antigravity skill, Gemini CLI skill, git clone security, malicious GitHub repository, prompt injection detection, postinstall malware, supply chain security">
+<link rel="canonical" href="https://aminulzisan.github.io/clone-guard/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#d97757">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="clone-guard">
+<meta property="og:title" content="clone-guard: check the repo before your AI clones it">
+<meta property="og:description" content="Free, open-source pre-clone malware and prompt-injection scanner for Claude Code, Codex, Antigravity and Gemini CLI.">
+<meta property="og:url" content="https://aminulzisan.github.io/clone-guard/">
+<meta property="og:image" content="https://aminulzisan.github.io/clone-guard/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="clone-guard blocking a git clone of a repo with a malicious postinstall script">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="clone-guard: check the repo before your AI clones it">
+<meta name="twitter:description" content="Pre-clone malware and prompt-injection scanner for AI coding agents. Free and open source.">
+<meta name="twitter:image" content="https://aminulzisan.github.io/clone-guard/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "clone-guard",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "description": "A pre-clone security check for AI coding agents. It scans a GitHub repository for malware red flags, install-time traps, prompt injection and known malicious dependencies before the agent clones it.",
+      "url": "https://aminulzisan.github.io/clone-guard/",
+      "downloadUrl": "https://github.com/aminulzisan/clone-guard",
+      "softwareVersion": "0.1.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "aminulzisan", "url": "https://github.com/aminulzisan" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is clone-guard?", "acceptedAnswer": { "@type": "Answer", "text": "A free, open-source tool that checks a GitHub repository for malware red flags, install-time traps and prompt injection before an AI coding agent such as Claude Code, Codex or Antigravity clones it." } },
+        { "@type": "Question", "name": "Does clone-guard clone the repository to scan it?", "acceptedAnswer": { "@type": "Answer", "text": "No. It reads the repository through the GitHub API, so nothing from the repository is written to your disk or run." } },
+        { "@type": "Question", "name": "Does a clean result mean the repository is safe?", "acceptedAnswer": { "@type": "Answer", "text": "No. clone-guard reports 'no red flags found', never 'safe'. It catches common traps but can miss new or well-hidden malware." } },
+        { "@type": "Question", "name": "Which AI coding agents does it work with?", "acceptedAnswer": { "@type": "Answer", "text": "Claude Code (as a plugin with an automatic hook that blocks dangerous clones), plus OpenAI Codex, Google Antigravity, Gemini CLI and other tools that support Agent Skills. It also works as a plain command-line tool." } },
+        { "@type": "Question", "name": "Does it send my code anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. It runs locally and only contacts GitHub to read the repository and the OSV database with dependency names. There is no telemetry." } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { --bg:#faf9f5; --fg:#1f1e1d; --muted:#6b6a68; --accent:#d97757; --card:#fff; --line:#e8e6dc; --block:#c8412f; --caution:#a8740a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1f1e1d; --fg:#f0eee6; --muted:#a3a19b; --card:#2a2927; --line:#3a3936; --block:#ff7a6a; --caution:#f2c14e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 880px; margin: 0 auto; padding: 56px 20px 80px; }
+  h1 { font-size: clamp(32px, 6vw, 54px); line-height:1.08; margin:0 0 16px; letter-spacing:-0.02em; }
+  h1 span { color: var(--accent); }
+  h2 { margin-top: 56px; font-size: 26px; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 700px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; margin: 28px 0; }
+  .btn { display:inline-block; padding:12px 20px; border-radius:10px; font-weight:600; text-decoration:none; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.ghost { border:1px solid var(--line); color:var(--fg); }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:15px; }
+  code { font-family: ui-monospace, "Cascadia Code", Menlo, monospace; }
+  .b { color:var(--block); font-weight:700; } .c { color:var(--caution); font-weight:700; } .m { color:var(--muted); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  table { border-collapse: collapse; width:100%; font-size:15px; }
+  th, td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  details { border-bottom:1px solid var(--line); padding:10px 0; } summary { cursor:pointer; font-weight:600; }
+  footer { margin-top:64px; color:var(--muted); font-size:14px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="m">🛡️ clone-guard · free &amp; open source · MIT</p>
+    <h1>Check the repo <span>before</span> your AI coding agent clones it.</h1>
+    <p class="lead">clone-guard scans a GitHub repository for malware, install-time traps and prompt injection <b>without cloning it</b>. In Claude Code it blocks the clone automatically. It also works with Codex, Antigravity, Gemini CLI and from the command line.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/aminulzisan/clone-guard">Get it on GitHub</a>
+      <a class="btn ghost" href="#install">Install in 10 seconds</a>
+    </div>
+  </header>
+
+<pre><code><span class="m">$ git clone https://github.com/some-user/free-robux-generator</span>
+Verdict: <span class="b">BLOCK</span>: strong signs of malware or a trap. Do not clone, install or run it.
+  <span class="b">[BLOCK]</span>   A release asks you to use a password to open its download.
+  <span class="b">[BLOCK]</span>   "postinstall" downloads or runs code automatically during install.
+  <span class="c">[CAUTION]</span> The owner's GitHub account was created 3 days ago.
+<span class="m">→ Claude Code denied the command. Nothing touched your disk.</span></code></pre>
+  <p class="m"><small>Illustrative output; the repository is made up.</small></p>
+
+  <section>
+    <h2>Why AI agents need this</h2>
+    <p>Agents clone and install code on request, fast, and rarely look first. Attackers publish fake repos built for that: install scripts that run on <code>npm install</code>, editor tasks that run when the folder opens, READMEs that tell "AI agents" to run a setup script, hidden Unicode instructions, and password-protected "cracked tool" downloads. clone-guard checks for these before anything lands on your machine.</p>
+  </section>
+
+  <section>
+    <h2>What it checks</h2>
+    <div class="grid">
+      <div class="card"><h3>Reputation</h3><p>Brand-new repos and accounts, star spikes, names copied from popular repos.</p></div>
+      <div class="card"><h3>Install-time traps</h3><p>npm install hooks, <code>setup.py</code>, VS Code <code>folderOpen</code> tasks, dev containers, URL dependencies.</p></div>
+      <div class="card"><h3>AI agent traps</h3><p>Prompt injection in README, CLAUDE.md, AGENTS.md, GEMINI.md, SKILL.md; invisible Unicode; project hooks and MCP configs.</p></div>
+      <div class="card"><h3>Payloads</h3><p>Encoded PowerShell, decode-and-eval, <code>curl | sh</code> from raw IPs, obfuscation, credential theft to webhooks.</p></div>
+      <div class="card"><h3>Bait</h3><p>Committed executables, "cheat / crack" names, password-protected release archives.</p></div>
+      <div class="card"><h3>Malicious packages</h3><p>npm and PyPI dependencies checked against the OSV malicious-package database.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <h3>Claude Code (automatic hook)</h3>
+<pre><code>/plugin marketplace add aminulzisan/clone-guard
+/plugin install clone-guard@clone-guard</code></pre>
+    <p>Every <code>git clone</code>, <code>gh repo clone</code>, <code>git submodule add</code>, <code>npx degit</code> and <code>npx tiged</code> of a GitHub repo is checked first. BLOCK denies the command; CAUTION asks you.</p>
+    <h3>Codex, Antigravity, Gemini CLI</h3>
+    <p>Copy <code>skills/clone-guard</code> into your tool's skills folder (for example <code>~/.codex/skills/</code>, <code>.agent/skills/</code> or <code>.gemini/skills/</code>) and add a one-line rule to <code>AGENTS.md</code> or <code>GEMINI.md</code>. <a href="https://github.com/aminulzisan/clone-guard#codex-antigravity-gemini-cli-and-other-agent-skills-tools">Step-by-step</a>.</p>
+    <h3>Command line</h3>
+<pre><code>npx github:aminulzisan/clone-guard check https://github.com/owner/repo
+npx github:aminulzisan/clone-guard scan ./folder</code></pre>
+    <p>Exit codes <code>0</code> no red flags, <code>1</code> caution, <code>2</code> block, <code>3</code> could not check.</p>
+  </section>
+
+  <section>
+    <h2>How it compares</h2>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th></th><th>clone-guard</th><th>Package scanners (npm audit, GuardDog)</th><th>Antivirus</th></tr>
+      <tr><td>Runs before the clone</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Prompt injection aimed at AI agents</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>VS Code tasks, dev containers, agent hooks</td><td>Yes</td><td>No</td><td>Rarely</td></tr>
+      <tr><td>Known malicious dependencies</td><td>Yes (OSV)</td><td>Yes</td><td>Sometimes</td></tr>
+      <tr><td>Blocks the AI agent's command</td><td>Yes (Claude Code)</td><td>No</td><td>No</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>FAQ</h2>
+    <details><summary>Does a clean result mean the repo is safe?</summary><p>No. clone-guard says "no red flags found", never "safe". It catches common traps but can miss new or well-hidden malware.</p></details>
+    <details><summary>Does it clone the repo to scan it?</summary><p>No. It reads files through the GitHub API, so nothing is written to disk or run.</p></details>
+    <details><summary>Will it flag popular repos?</summary><p>It's tuned against large real repos (React, Next.js, VS Code, Codex, Claude Code, Ollama, Deno, Homebrew, PyTorch) to avoid false alarms. Report any false positive on GitHub.</p></details>
+    <details><summary>Does it send my code anywhere?</summary><p>No. It runs locally, contacts GitHub to read the repo, and sends only dependency names to OSV. No telemetry.</p></details>
+    <details><summary>Does it need an API key?</summary><p>No. A GitHub token is optional and only raises the rate limit; it uses <code>gh</code>'s login if you have one.</p></details>
+  </section>
+
+  <footer>
+    <p>MIT © 2026 aminulzisan · <a href="https://github.com/aminulzisan/clone-guard">GitHub</a> · <a href="https://github.com/aminulzisan/clone-guard/issues">Report a false positive</a> · Also by the author: <a href="https://aminulzisan.github.io/claude-code-pr-story/">PR Story</a></p>
+  </footer>
+</main>
+</body>
+</html>

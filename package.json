@@ -1,0 +1,16 @@
+{
+  "name": "clone-guard",
+  "version": "0.1.0",
+  "description": "Pre-clone malware scanner for AI coding agents (Claude Code, Codex, Antigravity, Gemini CLI). Checks a GitHub repo for malware red flags, install-time traps and prompt injection before you clone it.",
+  "type": "module",
+  "bin": { "clone-guard": "skills/clone-guard/scripts/clone-guard.mjs" },
+  "files": ["skills/", "hooks/", ".claude-plugin/", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/aminulzisan/clone-guard.git" },
+  "homepage": "https://aminulzisan.github.io/clone-guard/",
+  "bugs": "https://github.com/aminulzisan/clone-guard/issues",
+  "author": "aminulzisan",
+  "license": "MIT",
+  "keywords": ["security", "malware", "malware-detection", "git-clone", "supply-chain-security", "prompt-injection", "claude-code", "claude-code-plugin", "codex", "antigravity", "gemini-cli", "agent-skills", "ai-agents", "github", "osv"]
+}

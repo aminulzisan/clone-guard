@@ -1,0 +1,17 @@
+{
+  "description": "Check GitHub repositories for malware red flags before git clone, gh repo clone, degit or git submodule add runs.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/clone-guard/scripts/clone-guard.mjs\" hook",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

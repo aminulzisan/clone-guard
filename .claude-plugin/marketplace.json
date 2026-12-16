@@ -1,0 +1,15 @@
+{
+  "name": "clone-guard",
+  "owner": {
+    "name": "aminulzisan",
+    "url": "https://github.com/aminulzisan"
+  },
+  "plugins": [
+    {
+      "name": "clone-guard",
+      "source": "./",
+      "description": "Checks GitHub repos for malware red flags before your AI agent clones them.",
+      "category": "security"
+    }
+  ]
+}

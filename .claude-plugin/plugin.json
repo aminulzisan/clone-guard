@@ -1,0 +1,13 @@
+{
+  "name": "clone-guard",
+  "version": "0.1.0",
+  "description": "Pre-clone malware scanner for AI coding agents. Checks a GitHub repo for malware red flags, install-time traps and prompt injection before Claude Code clones it, and blocks the clone when it finds strong signs.",
+  "author": {
+    "name": "aminulzisan",
+    "url": "https://github.com/aminulzisan"
+  },
+  "homepage": "https://aminulzisan.github.io/clone-guard/",
+  "repository": "https://github.com/aminulzisan/clone-guard",
+  "license": "MIT",
+  "keywords": ["security", "malware", "git-clone", "supply-chain", "prompt-injection", "hooks", "agent-skills", "github", "osv"]
+}
